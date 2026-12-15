@@ -12,7 +12,8 @@ export const loginUser = (data) =>
   authAPI.post("/users/login/", data);
 
 export const logoutUser = () => {
-  localStorage.removeItem("token");
+  localStorage.removeItem("access");
+  localStorage.removeItem("refresh");
 };
 
 

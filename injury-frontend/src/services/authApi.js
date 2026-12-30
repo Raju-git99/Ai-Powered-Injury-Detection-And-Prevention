@@ -6,7 +6,7 @@ const API_BASE_URL = (
 
 const authAPI = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 10000,
+  timeout: 120000,
 });
 
 export const registerUser = (data) =>

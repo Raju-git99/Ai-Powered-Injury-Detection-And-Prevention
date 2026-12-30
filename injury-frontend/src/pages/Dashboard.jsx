@@ -1,8 +1,9 @@
-import { data, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ExerciseCard from "../components/ExerciseCard";
 import { tutorials } from "../data/tutorials";
 import Navbar from "../components/Navbar";
 import { useState, useEffect } from "react";
+import API, { fetchExercises } from "../services/api";
 import squatImg from "../assets/jumping-squat.jpg";
 import lungeImg from "../assets/lunges.jpg";
 import pushupImg from "../assets/Pushups.jpg";
@@ -14,24 +15,15 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [exercises, setExercises] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [exerciseError, setExerciseError] = useState("");
   const [categories, setCategories] = useState({});
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [avgScore, setAvgScore] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("access", data.token);
-
-    fetch("http://127.0.0.1:8000/api/avg-form-score/",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-      .then((res) => res.json())
-      .then((data) => {
-        setAvgScore(data.avg_form_score);
-      })
+    API.get("avg-form-score/")
+      .then(({ data }) => setAvgScore(data.avg_form_score))
       .catch((err) => console.error("Failed to fetch average score:", err));
   }, []);
 
@@ -53,16 +45,18 @@ const Dashboard = () => {
   });
 
   useEffect(() => {
-    setLoading(true);
-    fetch("http://127.0.0.1:8000/api/exercises/")
-      .then((res) => res.json())
-      .then((data) => {
-        setCategories(data.categories);
-        const firstCategory = Object.keys(data.categories)[0];
+    fetchExercises()
+      .then(({ data }) => {
+        const exerciseCategories = data.categories || {};
+        setCategories(exerciseCategories);
+        const firstCategory = Object.keys(exerciseCategories)[0] || null;
         setSelectedCategory(firstCategory);
-        setExercises(data.categories[firstCategory]);
+        setExercises(firstCategory ? exerciseCategories[firstCategory] : []);
       })
-      .catch((err) => console.error("Failed to fetch exercises:", err))
+      .catch((err) => {
+        console.error("Failed to fetch exercises:", err);
+        setExerciseError("Could not load exercises. Please refresh and try again.");
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -158,6 +152,10 @@ ${selectedCategory === category
               Synchronizing Neural Engine...
             </p>
           </div>
+        ) : exerciseError ? (
+          <p role="alert" className="pb-32 text-center text-sm font-semibold text-red-400">
+            {exerciseError}
+          </p>
         ) : (
           <main className="pb-32">
             <div className="flex items-center justify-between mb-10">

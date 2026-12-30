@@ -6,7 +6,7 @@ const API_BASE_URL = (
 
 const API = axios.create({
   baseURL: `${API_BASE_URL}/api/`,
-  timeout: 120000,
+  timeout: 210000,
 });
 
 // FIXED TOKEN KEY
